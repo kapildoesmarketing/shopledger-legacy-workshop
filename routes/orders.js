@@ -31,17 +31,20 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
   for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
+    var submittedItem = body.items[i] || {};
+    var p = inventory.find(db.products, submittedItem.id);
     if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
+      return res.status(400).json({ error: 'Unknown product ID ' + submittedItem.id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var q = Number(submittedItem.qty);
+    if (!Number.isSafeInteger(q) || q < 1) {
+      return res.status(400).json({ error: 'Order quantity must be a positive whole number' });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -69,7 +72,18 @@ router.post('/orders', function (req, res) {
   }
 
   var totals = pricing.computeTotals(items, rawCoupon);
-  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
+  var paymentMode = body.paymentMode == null || body.paymentMode === ''
+    ? 'cash'
+    : String(body.paymentMode).toLowerCase();
+  if (['cash', 'upi', 'khata'].indexOf(paymentMode) === -1) {
+    return res.status(400).json({ error: 'Payment mode must be cash, upi, or khata' });
+  }
+  var status = body.status == null || body.status === ''
+    ? 'completed'
+    : String(body.status).toLowerCase();
+  if (['completed', 'pending'].indexOf(status) === -1) {
+    return res.status(400).json({ error: 'Order status must be completed or pending' });
+  }
   var customerName = (body.customer || '').trim() || 'Walk-in';
   var customerId = body.customerId ? Number(body.customerId) : null;
 
@@ -96,7 +110,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: status,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
