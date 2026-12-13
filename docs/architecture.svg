@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="930" viewBox="0 0 1360 930" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order placement flow</title>
+<desc id="desc">Architecture diagram showing the browser UI, Express server and routers, library modules, config, JSON data store, and the numbered order placement flow.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#475569"/></marker>
+  <marker id="flowArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2563eb"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#172033}
+    .title{font-size:26px;font-weight:700}.subtitle{font-size:14px;fill:#526078}
+    .head{font-size:17px;font-weight:700}.body{font-size:13px}.small{font-size:12px}.mod{font-size:13px;font-weight:700}.muted{fill:#526078}
+    .box{fill:#fff;stroke:#9aa8ba;stroke-width:1.5}.group{fill:#f5f7fb;stroke:#b8c2d0;stroke-width:1.4}
+    .ticket{fill:#fff3cc;stroke:#d09100;stroke-width:2}.server{fill:#eaf1ff;stroke:#5577b8;stroke-width:1.7}
+    .route{fill:#fff;stroke:#7c8ba1;stroke-width:1.2}.flow{fill:none;stroke:#2563eb;stroke-width:2.5;marker-end:url(#flowArrow)}
+    .link{fill:none;stroke:#64748b;stroke-width:1.5;marker-end:url(#arrow)}.dash{stroke-dasharray:6 5}
+    .num{fill:#2563eb;stroke:#fff;stroke-width:2}.numtext{font-size:14px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
+  </style>
+</defs>
+<rect width="1360" height="930" fill="#f8fafc"/>
+<text x="34" y="42" class="title">ShopLedger — application architecture</text>
+<text x="34" y="68" class="subtitle">Node / Express POS, Khata ledger, inventory and invoice rendering · order creation flow numbered 1–6</text>
+
+<!-- browser UI -->
+<rect x="34" y="118" width="256" height="374" rx="12" class="box"/>
+<rect x="34" y="118" width="256" height="42" rx="12" fill="#dff3ee" stroke="#5b9d8d"/>
+<text x="52" y="145" class="head">Browser UI · public/</text>
+<text x="52" y="186" class="body">index.html · POS and dashboard</text>
+<text x="52" y="209" class="body">app.js · fetches /api/*</text>
+<text x="52" y="232" class="body">style.css · page styling</text>
+<line x1="52" y1="249" x2="270" y2="249" stroke="#d6dde7"/>
+<text x="52" y="274" class="body">New Order (POS)</text>
+<text x="52" y="296" class="body">Order History + printable invoice</text>
+<text x="52" y="318" class="body">Customer Khata + settlement</text>
+<text x="52" y="340" class="body">Inventory &amp; GST reconciliation</text>
+<rect x="50" y="371" width="224" height="96" rx="8" fill="#f0fdfa" stroke="#a3cfc4"/>
+<text x="64" y="395" class="small" font-weight="700">Order flow entry</text>
+<text x="64" y="417" class="small">POST /api/orders</text>
+<text x="64" y="439" class="small">Browser sends selected item IDs,</text>
+<text x="64" y="457" class="small">quantities, payment, status, coupon</text>
+
+<!-- server -->
+<rect x="352" y="118" width="264" height="152" rx="12" class="server"/>
+<text x="372" y="149" class="head">server.js · Express app</text>
+<text x="372" y="179" class="body">JSON body parser</text>
+<text x="372" y="202" class="body">Serves public/ static files</text>
+<text x="372" y="225" class="body">Mounts routers under /api</text>
+<text x="372" y="248" class="body">GET /orders/:id/invoice → invoice.render</text>
+
+<!-- routes -->
+<rect x="684" y="106" width="316" height="392" rx="12" class="group"/>
+<text x="704" y="135" class="head">routes/ · HTTP endpoints</text>
+<rect x="704" y="153" width="276" height="70" rx="8" class="route"/>
+<text x="720" y="177" class="mod">orders.js</text><text x="720" y="200" class="small">GET /orders · POST /orders · cancel</text>
+<rect x="704" y="235" width="276" height="58" rx="8" class="route"/>
+<text x="720" y="259" class="mod">products.js</text><text x="720" y="280" class="small">GET /products · GET /coupons</text>
+<rect x="704" y="305" width="276" height="58" rx="8" class="route"/>
+<text x="720" y="329" class="mod">customers.js</text><text x="720" y="350" class="small">GET /customers · POST settlement</text>
+<rect x="704" y="375" width="276" height="101" rx="8" class="route"/>
+<text x="720" y="399" class="mod">reports.js</text><text x="720" y="421" class="small">dashboard · GST reconciliation</text><text x="720" y="442" class="small">pricing preview · keyed data export</text>
+
+<!-- lib modules -->
+<rect x="352" y="320" width="648" height="380" rx="12" class="group"/>
+<text x="372" y="350" class="head">lib/ · business logic and persistence helpers</text>
+<rect x="372" y="372" width="188" height="64" rx="8" class="box"/><text x="386" y="398" class="mod">pricing.js</text><text x="386" y="420" class="small">subtotal, discount, GST, total</text>
+<rect x="572" y="372" width="188" height="64" rx="8" class="box"/><text x="586" y="398" class="mod">inventory.js</text><text x="586" y="420" class="small">availability, stock update</text>
+<rect x="772" y="372" width="208" height="64" rx="8" class="box"/><text x="786" y="398" class="mod">coupons.js</text><text x="786" y="420" class="small">code rules and discount</text>
+<rect x="372" y="450" width="188" height="64" rx="8" class="ticket"/><text x="386" y="476" class="mod">tax.js · ticket focus</text><text x="386" y="498" class="small">HSN rate lookup, CGST/SGST</text>
+<rect x="572" y="450" width="188" height="64" rx="8" class="box"/><text x="586" y="476" class="mod">orders.js</text><text x="586" y="498" class="small">create, list, cancel orders</text>
+<rect x="772" y="450" width="208" height="64" rx="8" class="ticket"/><text x="786" y="476" class="mod">invoice.js · ticket focus</text><text x="786" y="498" class="small">invoice totals and HTML render</text>
+<rect x="372" y="528" width="188" height="64" rx="8" class="box"/><text x="386" y="554" class="mod">ledger.js</text><text x="386" y="576" class="small">Khata balances and settlements</text>
+<rect x="572" y="528" width="188" height="64" rx="8" class="box"/><text x="586" y="554" class="mod">reports.js</text><text x="586" y="576" class="small">dashboard + reconciliation</text>
+<rect x="772" y="528" width="208" height="64" rx="8" class="box"/><text x="786" y="554" class="mod">dates.js</text><text x="786" y="576" class="small">date helpers / fiscal year</text>
+<rect x="372" y="606" width="608" height="58" rx="8" class="box"/><text x="386" y="632" class="mod">store.js</text><text x="386" y="652" class="small">Reads/writes data/db.json synchronously; appends audit entries</text>
+
+<!-- config and db -->
+<rect x="1040" y="118" width="274" height="132" rx="12" class="box"/>
+<text x="1060" y="150" class="head">config.js</text><text x="1060" y="178" class="body">port, shop details, admin key</text><text x="1060" y="201" class="body">tax slabs, inventory defaults, coupons</text><text x="1060" y="226" class="small muted">Read by server and business modules</text>
+<rect x="1040" y="321" width="274" height="164" rx="12" class="box"/>
+<text x="1060" y="353" class="head">data/db.json</text><text x="1060" y="381" class="body">Products · customers · orders</text><text x="1060" y="404" class="body">Settlements · audit log · next IDs</text><text x="1060" y="436" class="small muted">Single local JSON file</text><text x="1060" y="458" class="small muted">Seed data timestamp: Nov 2021*</text>
+
+<!-- connectors -->
+<path d="M290 414 L330 414 L330 192 L352 192" class="flow"/>
+<circle cx="315" cy="414" r="13" class="num"/><text x="315" y="414" class="numtext">1</text>
+<path d="M616 192 L684 192" class="flow"/><circle cx="649" cy="192" r="13" class="num"/><text x="649" y="192" class="numtext">2</text>
+<path d="M842 223 L842 314 L686 314 L686 372" class="flow"/><circle cx="818" cy="314" r="13" class="num"/><text x="818" y="314" class="numtext">3</text>
+<path d="M760 482 L760 516 L666 516 L666 528" class="flow"/><circle cx="729" cy="516" r="13" class="num"/><text x="729" y="516" class="numtext">4</text>
+<path d="M980 635 L1020 635 L1020 404 L1040 404" class="flow"/><circle cx="1020" cy="558" r="13" class="num"/><text x="1020" y="558" class="numtext">5</text>
+<path d="M1040 444 L1017 444 L1017 716 L330 716 L330 258 L352 258" class="flow"/><circle cx="987" cy="716" r="13" class="num"/><text x="987" y="716" class="numtext">6</text>
+<path d="M480 270 L480 306 L520 306 L520 320" class="link dash"/>
+<path d="M616 225 L660 225 L660 300 L760 300 L760 320" class="link dash"/>
+<path d="M1000 190 L1040 190" class="link dash"/><path d="M1000 448 L1040 448" class="link dash"/>
+<text x="32" y="755" class="head">Numbered order flow</text>
+<text x="32" y="780" class="body"><tspan font-weight="700" fill="#2563eb">1</tspan><tspan> UI submits POST /api/orders with selected cart.</tspan></text>
+<text x="32" y="803" class="body"><tspan font-weight="700" fill="#2563eb">2</tspan><tspan> server.js dispatches to routes/orders.js.</tspan></text>
+<text x="32" y="826" class="body"><tspan font-weight="700" fill="#2563eb">3</tspan><tspan> Route resolves product data, checks stock and coupon, computes totals.</tspan></text>
+<text x="32" y="849" class="body"><tspan font-weight="700" fill="#2563eb">4</tspan><tspan> Khata orders update ledger.js; inventory.js and orders.js update in-memory data.</tspan></text>
+<text x="32" y="872" class="body"><tspan font-weight="700" fill="#2563eb">5</tspan><tspan> store.js writes the whole database JSON and audit entry.</tspan></text>
+<text x="32" y="895" class="body"><tspan font-weight="700" fill="#2563eb">6</tspan><tspan> Route returns order JSON; UI refreshes catalog, ledger and dashboard.</tspan></text>
+<rect x="906" y="764" width="408" height="88" rx="10" class="box"/>
+<text x="926" y="790" class="small" font-weight="700">Legend</text><rect x="926" y="804" width="18" height="16" rx="3" class="ticket"/><text x="954" y="817" class="small">Ticket focus modules</text><line x1="1090" y1="812" x2="1125" y2="812" class="flow"/><text x="1134" y="817" class="small">Order flow</text>
+<text x="926" y="839" class="small muted">* Directory listing shows data/db.json last modified Nov 17, 2021.</text>
+</svg>
